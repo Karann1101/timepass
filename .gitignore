@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+venv/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+alembic/versions/*.py
+!alembic/versions/.gitkeeplembic revision --autogenerate -m "create users and refresh tokens"
