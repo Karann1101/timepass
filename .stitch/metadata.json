@@ -1,0 +1,500 @@
+{
+  "name": "projects/5268788976173087118",
+  "projectId": "5268788976173087118",
+  "title": "Remix of Duplicate of Employee Training",
+  "visibility": "PUBLIC",
+  "createTime": "2026-04-23T09:33:40.896902Z",
+  "updateTime": "2026-05-16T19:53:33.112332Z",
+  "projectType": "TEXT_TO_UI_PRO",
+  "origin": "STITCH",
+  "deviceType": "DESKTOP",
+  "designTheme": {
+    "colorMode": "DARK",
+    "font": "MANROPE",
+    "roundness": "ROUND_EIGHT",
+    "customColor": "#0056b2",
+    "saturation": 3
+  },
+  "screens": {
+    "training-evaluation-form": {
+      "id": "07912749ebee4f5999c06928209b0439",
+      "label": "Training Evaluation Form",
+      "sourceScreen": "projects/5268788976173087118/screens/07912749ebee4f5999c06928209b0439",
+      "x": 16320,
+      "y": 4431,
+      "width": 1280,
+      "height": 1504
+    },
+    "trainee-communication-center": {
+      "id": "0b2945390e70489c8e7e95bc8b815219",
+      "label": "Trainee Communication Center",
+      "sourceScreen": "projects/5268788976173087118/screens/0b2945390e70489c8e7e95bc8b815219",
+      "x": 7006,
+      "y": 7342,
+      "width": 390,
+      "height": 884
+    },
+    "trainee-in-progress-course-list": {
+      "id": "0ce4dfcf76fa40e69d4c330d7ebb5fa8",
+      "label": "Trainee In-Progress Course List",
+      "sourceScreen": "projects/5268788976173087118/screens/0ce4dfcf76fa40e69d4c330d7ebb5fa8",
+      "x": 5732,
+      "y": 7342,
+      "width": 390,
+      "height": 1353
+    },
+    "content-upload-management-hub": {
+      "id": "16b6909f0694433a9fd44a515122f29c",
+      "label": "Content Upload & Management Hub",
+      "sourceScreen": "projects/5268788976173087118/screens/16b6909f0694433a9fd44a515122f29c",
+      "x": 3290,
+      "y": -640,
+      "width": 1280,
+      "height": 1952
+    },
+    "trainer-today-s-my-schedule": {
+      "id": "1783012bbe2648c89b7c50e77fc0246d",
+      "label": "Trainer Today's My Schedule",
+      "sourceScreen": "projects/5268788976173087118/screens/1783012bbe2648c89b7c50e77fc0246d",
+      "x": 9633,
+      "y": 4431,
+      "width": 1280,
+      "height": 1024
+    },
+    "trainee-profile": {
+      "id": "1f03f5e00fcf44a0ab15c037e5ddab10",
+      "label": "Trainee Profile",
+      "sourceScreen": "projects/5268788976173087118/screens/1f03f5e00fcf44a0ab15c037e5ddab10",
+      "x": 14600,
+      "y": 4440,
+      "width": 1280,
+      "height": 1740
+    },
+    "trainer-classroom-training-session": {
+      "id": "22b48f27dd8845b6bb39c8c521b90d5c",
+      "label": "Trainer Classroom Training Session",
+      "sourceScreen": "projects/5268788976173087118/screens/22b48f27dd8845b6bb39c8c521b90d5c",
+      "x": 6471,
+      "y": 4431,
+      "width": 1280,
+      "height": 1995
+    },
+    "question-bank-management": {
+      "id": "2403b82f42584bcbb9a8e372b5c21908",
+      "label": "Question Bank Management",
+      "sourceScreen": "projects/5268788976173087118/screens/2403b82f42584bcbb9a8e372b5c21908",
+      "x": 8047,
+      "y": -613,
+      "width": 1280,
+      "height": 1024
+    },
+    "course-builder": {
+      "id": "25d0ac5170994a918e044caaa051e19f",
+      "label": "Course Builder",
+      "sourceScreen": "projects/5268788976173087118/screens/25d0ac5170994a918e044caaa051e19f",
+      "x": 0,
+      "y": -640,
+      "width": 1280,
+      "height": 1024
+    },
+    "trainee-course-learning-path": {
+      "id": "2623cd4cc74d48ddbf294793e3268eee",
+      "label": "Trainee Course Learning Path",
+      "sourceScreen": "projects/5268788976173087118/screens/2623cd4cc74d48ddbf294793e3268eee",
+      "x": 3184,
+      "y": 7342,
+      "width": 390,
+      "height": 1183
+    },
+    "27af1d3c": {
+      "id": "27af1d3c5e764b6f9b3e1429d98cfccb",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/27af1d3c5e764b6f9b3e1429d98cfccb",
+      "x": 636,
+      "y": 7342,
+      "width": 390,
+      "height": 786
+    },
+    "trainer-today-s-schedule-list": {
+      "id": "2c9e216ca5354d3fb03b04fab4fee1db",
+      "label": "Trainer Today's Schedule List",
+      "sourceScreen": "projects/5268788976173087118/screens/2c9e216ca5354d3fb03b04fab4fee1db",
+      "x": 3184,
+      "y": 9559,
+      "width": 390,
+      "height": 1048
+    },
+    "trainee-generated-screen": {
+      "id": "3033ad185ecb4a3aa687d7499537d1de",
+      "label": "Trainee Generated Screen",
+      "sourceScreen": "projects/5268788976173087118/screens/3033ad185ecb4a3aa687d7499537d1de",
+      "x": 3821,
+      "y": 7342,
+      "width": 390,
+      "height": 884
+    },
+    "trainee-profile-2": {
+      "id": "3273e0a9d9f24f209a83efc3bedb8ee8",
+      "label": "Trainee Profile",
+      "sourceScreen": "projects/5268788976173087118/screens/3273e0a9d9f24f209a83efc3bedb8ee8",
+      "x": 8359,
+      "y": 7342,
+      "width": 390,
+      "height": 2448
+    },
+    "trainee-session-evaluation-form": {
+      "id": "34eccf61ab2c4fcbbdb87f34c9349749",
+      "label": "Trainee Session Evaluation Form",
+      "sourceScreen": "projects/5268788976173087118/screens/34eccf61ab2c4fcbbdb87f34c9349749",
+      "x": 7638,
+      "y": 7342,
+      "width": 390,
+      "height": 1527
+    },
+    "rbac-management": {
+      "id": "35c17273aded4a52855dfd42e6d29773",
+      "label": "RBAC Management",
+      "sourceScreen": "projects/5268788976173087118/screens/35c17273aded4a52855dfd42e6d29773",
+      "x": 3290,
+      "y": -2328,
+      "width": 1280,
+      "height": 1024
+    },
+    "trainee-quiz": {
+      "id": "3a93df3fbb3945bf9cbf2c775e370c93",
+      "label": "Trainee Quiz",
+      "sourceScreen": "projects/5268788976173087118/screens/3a93df3fbb3945bf9cbf2c775e370c93",
+      "x": 4458,
+      "y": 7342,
+      "width": 390,
+      "height": 884
+    },
+    "trainer-session-planner": {
+      "id": "42316639c718405d954ffc689a6d77d0",
+      "label": "Trainer Session Planner",
+      "sourceScreen": "projects/5268788976173087118/screens/42316639c718405d954ffc689a6d77d0",
+      "x": 629,
+      "y": 9559,
+      "width": 390,
+      "height": 950
+    },
+    "435200bd": {
+      "id": "435200bd84d043a6975e6cf23f873836",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/435200bd84d043a6975e6cf23f873836",
+      "x": 0,
+      "y": 7342,
+      "width": 390,
+      "height": 884
+    },
+    "question-bank-creator": {
+      "id": "444b2fe4cbd047758bd48cfbcd66e95d",
+      "label": "Question Bank Creator",
+      "sourceScreen": "projects/5268788976173087118/screens/444b2fe4cbd047758bd48cfbcd66e95d",
+      "x": 6484,
+      "y": -547,
+      "width": 1280,
+      "height": 1053
+    },
+    "49bc71ca": {
+      "id": "49bc71ca8670404e814283439a3db85c",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/49bc71ca8670404e814283439a3db85c",
+      "x": 1663,
+      "y": 4431,
+      "width": 1280,
+      "height": 1222
+    },
+    "4ca63649": {
+      "id": "4ca63649ee8742e6b49971cd1d20a4e9",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/4ca63649ee8742e6b49971cd1d20a4e9",
+      "x": 1273,
+      "y": 7342,
+      "width": 390,
+      "height": 884
+    },
+    "5079eee1": {
+      "id": "5079eee14e46474caa8b417c5767dba0",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/5079eee14e46474caa8b417c5767dba0",
+      "x": 4875,
+      "y": -640,
+      "width": 1280,
+      "height": 1024
+    },
+    "trainer-communication-hub-with-participant-toggle": {
+      "id": "509d8c86d0d24f4a8c9e917da03d1638",
+      "label": "Trainer Communication Hub with Participant Toggle",
+      "sourceScreen": "projects/5268788976173087118/screens/509d8c86d0d24f4a8c9e917da03d1638",
+      "x": 12871,
+      "y": 4431,
+      "width": 1280,
+      "height": 1024
+    },
+    "question-bank-management-with-bulk-import": {
+      "id": "59622eb037dd409fbd9ac5ddf3ae6930",
+      "label": "Question Bank Management with Bulk Import",
+      "sourceScreen": "projects/5268788976173087118/screens/59622eb037dd409fbd9ac5ddf3ae6930",
+      "x": 9633,
+      "y": -640,
+      "width": 1280,
+      "height": 1024
+    },
+    "master-data-management": {
+      "id": "597b3a21ba22439291b59df1b139d6fa",
+      "label": "Master Data Management",
+      "sourceScreen": "projects/5268788976173087118/screens/597b3a21ba22439291b59df1b139d6fa",
+      "x": 4875,
+      "y": -2328,
+      "width": 1280,
+      "height": 1024
+    },
+    "5bdfd520": {
+      "id": "5bdfd52022ba43fb8aedda7616429dee",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/5bdfd52022ba43fb8aedda7616429dee",
+      "x": 6461,
+      "y": -2328,
+      "width": 1280,
+      "height": 1391
+    },
+    "62d1e3f3": {
+      "id": "62d1e3f34349493780a3e8d7d6c32cb7",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/62d1e3f34349493780a3e8d7d6c32cb7",
+      "x": 11229,
+      "y": 4440,
+      "width": 1280,
+      "height": 1694
+    },
+    "trainee-mobile-dashboard": {
+      "id": "74bce08de57143efaa5f8dcebb078327",
+      "label": "Trainee Mobile Dashboard",
+      "sourceScreen": "projects/5268788976173087118/screens/74bce08de57143efaa5f8dcebb078327",
+      "x": 1910,
+      "y": 7342,
+      "width": 390,
+      "height": 1799
+    },
+    "trainer-online-self-training-scheduler": {
+      "id": "7845d2c2f1aa44c7830db883e2332c24",
+      "label": "Trainer Online Self-Training Scheduler",
+      "sourceScreen": "projects/5268788976173087118/screens/7845d2c2f1aa44c7830db883e2332c24",
+      "x": 3290,
+      "y": 4431,
+      "width": 1280,
+      "height": 1436
+    },
+    "trainee-completed-course-list": {
+      "id": "784ca0639eb741aaa8512492b5d8e601",
+      "label": "Trainee Completed Course List",
+      "sourceScreen": "projects/5268788976173087118/screens/784ca0639eb741aaa8512492b5d8e601",
+      "x": 6369,
+      "y": 7342,
+      "width": 390,
+      "height": 1441
+    },
+    "course-catalogue": {
+      "id": "85d5a6bd78dc45f789ba5a99ca4e1b7d",
+      "label": "Course Catalogue",
+      "sourceScreen": "projects/5268788976173087118/screens/85d5a6bd78dc45f789ba5a99ca4e1b7d",
+      "x": 1663,
+      "y": -640,
+      "width": 1280,
+      "height": 1069
+    },
+    "trainer-performance-index": {
+      "id": "894e387fde704c86a83522e809414cde",
+      "label": "Trainer Performance Index",
+      "sourceScreen": "projects/5268788976173087118/screens/894e387fde704c86a83522e809414cde",
+      "x": 1910,
+      "y": 9559,
+      "width": 390,
+      "height": 1302
+    },
+    "90d03c75": {
+      "id": "90d03c75ff0748078d4d7a4e62b9728e",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/90d03c75ff0748078d4d7a4e62b9728e",
+      "x": 1663,
+      "y": -2328,
+      "width": 1280,
+      "height": 1024
+    },
+    "lms-admin-dashboard": {
+      "id": "94ff5d32b972473fa9503ab084c135c2",
+      "label": "LMS Admin Dashboard",
+      "sourceScreen": "projects/5268788976173087118/screens/94ff5d32b972473fa9503ab084c135c2",
+      "x": 0,
+      "y": 1975,
+      "width": 1280,
+      "height": 1024
+    },
+    "trainee-my-courses-list": {
+      "id": "9fd55ab423d44adc8fb7349b1cd12c75",
+      "label": "Trainee My Courses List",
+      "sourceScreen": "projects/5268788976173087118/screens/9fd55ab423d44adc8fb7349b1cd12c75",
+      "x": 2547,
+      "y": 7342,
+      "width": 390,
+      "height": 1165
+    },
+    "trainer-training-schedule-calendar": {
+      "id": "a14f42f550244405817d3f8c03e37b02",
+      "label": "Trainer Training Schedule Calendar",
+      "sourceScreen": "projects/5268788976173087118/screens/a14f42f550244405817d3f8c03e37b02",
+      "x": 8047,
+      "y": 4431,
+      "width": 1280,
+      "height": 1024
+    },
+    "aaca5f1d": {
+      "id": "aaca5f1d7b9b40e394be62e840384ed5",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/aaca5f1d7b9b40e394be62e840384ed5",
+      "x": 4875,
+      "y": 1975,
+      "width": 1280,
+      "height": 1024
+    },
+    "trainer-virtual-training-scheduler": {
+      "id": "aacee8cbc2d445d191f327fe734a5908",
+      "label": "Trainer Virtual Training Scheduler",
+      "sourceScreen": "projects/5268788976173087118/screens/aacee8cbc2d445d191f327fe734a5908",
+      "x": 4875,
+      "y": 4431,
+      "width": 1280,
+      "height": 1995
+    },
+    "trainer-upcoming-schedule-list": {
+      "id": "b42787610de64e96b9417e1828ac7db0",
+      "label": "Trainer Upcoming Schedule List",
+      "sourceScreen": "projects/5268788976173087118/screens/b42787610de64e96b9417e1828ac7db0",
+      "x": 2547,
+      "y": 9559,
+      "width": 390,
+      "height": 891
+    },
+    "user-management": {
+      "id": "bc2f2c83e08649aebbc579cdeecdcfc4",
+      "label": "User Management",
+      "sourceScreen": "projects/5268788976173087118/screens/bc2f2c83e08649aebbc579cdeecdcfc4",
+      "x": 8047,
+      "y": -2328,
+      "width": 1280,
+      "height": 1024
+    },
+    "bd1a3b17": {
+      "id": "bd1a3b1722fb4a9ca93e102ae73d3685",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/bd1a3b1722fb4a9ca93e102ae73d3685",
+      "x": 0,
+      "y": 4431,
+      "width": 1280,
+      "height": 1024
+    },
+    "trainer-quiz-builder": {
+      "id": "bd315559a7a74ed5b0c3b8e703b1d5bc",
+      "label": "Trainer Quiz Builder",
+      "sourceScreen": "projects/5268788976173087118/screens/bd315559a7a74ed5b0c3b8e703b1d5bc",
+      "x": 1273,
+      "y": 9559,
+      "width": 390,
+      "height": 1196
+    },
+    "site-compliance-gap-analysis": {
+      "id": "c550869f28364f80b4b262e761a7fbc4",
+      "label": "Site Compliance & Gap Analysis",
+      "sourceScreen": "projects/5268788976173087118/screens/c550869f28364f80b4b262e761a7fbc4",
+      "x": 3290,
+      "y": 1975,
+      "width": 1280,
+      "height": 1338
+    },
+    "trainer-past-session-details": {
+      "id": "ce6693ffe6214a07aabff90d639c4651",
+      "label": "Trainer Past Session Details",
+      "sourceScreen": "projects/5268788976173087118/screens/ce6693ffe6214a07aabff90d639c4651",
+      "x": 4458,
+      "y": 9559,
+      "width": 390,
+      "height": 2004
+    },
+    "sign-up-first-time-user-registration": {
+      "id": "dffc463f9f0a4486b6b27be976a4853c",
+      "label": "Sign Up (First-Time User Registration)",
+      "sourceScreen": "projects/5268788976173087118/screens/dffc463f9f0a4486b6b27be976a4853c",
+      "x": 0,
+      "y": -2328,
+      "width": 1280,
+      "height": 1024
+    },
+    "e5244fd7": {
+      "id": "e5244fd72822468da026de0febbe83f2",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/e5244fd72822468da026de0febbe83f2",
+      "x": 1663,
+      "y": 1969,
+      "width": 1280,
+      "height": 1024
+    },
+    "f1ff4710": {
+      "id": "f1ff4710709f4e089a04bfbb672ae590",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/f1ff4710709f4e089a04bfbb672ae590",
+      "x": 9633,
+      "y": 1962,
+      "width": 1280,
+      "height": 1578
+    },
+    "trainer-dashboard": {
+      "id": "f5d56780eedf4b7abb41cef95185696b",
+      "label": "Trainer Dashboard",
+      "sourceScreen": "projects/5268788976173087118/screens/f5d56780eedf4b7abb41cef95185696b",
+      "x": 0,
+      "y": 9559,
+      "width": 390,
+      "height": 987
+    },
+    "trainee-quiz-results-summary": {
+      "id": "f9fae44827584f088c098a2b07b1035a",
+      "label": "Trainee Quiz Results Summary",
+      "sourceScreen": "projects/5268788976173087118/screens/f9fae44827584f088c098a2b07b1035a",
+      "x": 5095,
+      "y": 7342,
+      "width": 390,
+      "height": 1207
+    },
+    "fbc76e19": {
+      "id": "fbc76e19e62548efaf15422495093858",
+      "label": null,
+      "sourceScreen": "projects/5268788976173087118/screens/fbc76e19e62548efaf15422495093858",
+      "x": 8047,
+      "y": 1975,
+      "width": 1280,
+      "height": 1900
+    },
+    "employee-training-history": {
+      "id": "fbffbc34b33b41708feac271d7b6ec1b",
+      "label": "Employee Training History",
+      "sourceScreen": "projects/5268788976173087118/screens/fbffbc34b33b41708feac271d7b6ec1b",
+      "x": 6461,
+      "y": 1975,
+      "width": 1280,
+      "height": 1234
+    },
+    "trainer-past-schedule-list": {
+      "id": "ffde65903884426499b69ecffe121216",
+      "label": "Trainer Past Schedule List",
+      "sourceScreen": "projects/5268788976173087118/screens/ffde65903884426499b69ecffe121216",
+      "x": 3821,
+      "y": 9559,
+      "width": 390,
+      "height": 1438
+    }
+  },
+  "metadata": {
+    "userRole": "OWNER"
+  }
+}
