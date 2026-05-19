@@ -7,6 +7,7 @@ from server.models.lms import (
     ReleaseType,
     TraineeContentProgress,
 )
+from server.models.rbac import RbacPermission
 from server.models.site import Site
 from server.models.training_session import TrainingSession
 from server.models.user import User, UserRole
@@ -21,4 +22,5 @@ __all__ = [
     "TraineeContentProgress",
     "ContentType",
     "ReleaseType",
+    "RbacPermission",
 ]

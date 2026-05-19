@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import ContentLibraryView from '../components/admin/ContentLibraryView'
+import RbacSettings from '../components/admin/RbacSettings'
+import UserManagement from '../components/admin/UserManagement'
 import '../components/auth/auth-portal.css'
 
 function LayoutIcon({ type }) {
@@ -149,8 +151,8 @@ export default function Dashboard() {
               <p style={{ margin: '8px 0 0', color: '#94a3b8', fontSize: '0.9rem' }}>User ID: {activeUser.id}</p>
             </div>
           )}
-          {activeTab === 'users' && <h2 style={{ fontSize: '1.5rem', margin: 0 }}>User Management View</h2>}
-          {activeTab === 'rbac' && <h2 style={{ fontSize: '1.5rem', margin: 0 }}>RBAC Settings View</h2>}
+          {activeTab === 'users' && <UserManagement />}
+          {activeTab === 'rbac' && <RbacSettings />}
           {activeTab === 'content' && <ContentLibraryView />}
           {activeTab === 'reports' && <h2 style={{ fontSize: '1.5rem', margin: 0 }}>Reports View</h2>}
         </div>

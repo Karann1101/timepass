@@ -12,7 +12,7 @@ load_dotenv(_server_dir.parent / ".env", override=False)
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from server.api.v1 import auth_router, lms_router
+from server.api.v1 import auth_router, lms_router, rbac_router, users_router
 
 app = FastAPI(title="LMS Content API", version="1.0.0")
 
@@ -29,3 +29,6 @@ app.add_middleware(
 
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(lms_router, prefix="/api/v1")
+app.include_router(rbac_router, prefix="/api/v1")
+app.include_router(users_router, prefix="/api/v1")
+
