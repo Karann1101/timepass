@@ -9,12 +9,22 @@ _server_dir = Path(__file__).resolve().parent
 load_dotenv(_server_dir / ".env")
 load_dotenv(_server_dir.parent / ".env", override=False)
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from server.api.v1 import auth_router, lms_router, rbac_router, users_router
+from server.api.v1 import auth_router, content_library_router, lms_router, rbac_router, users_router
+from server.core.scheduler import content_scheduler_lifespan
 
-app = FastAPI(title="LMS Content API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with content_scheduler_lifespan(app):
+        yield
+
+
+app = FastAPI(title="LMS Content API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -31,4 +41,5 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(lms_router, prefix="/api/v1")
 app.include_router(rbac_router, prefix="/api/v1")
 app.include_router(users_router, prefix="/api/v1")
+app.include_router(content_library_router, prefix="/api")
 

@@ -38,3 +38,8 @@ class User(Base):
         ForeignKey("sites.id", ondelete="SET NULL"),
         nullable=True,
     )
+    company_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("companies.id", ondelete="SET NULL"),
+        nullable=True,
+    )

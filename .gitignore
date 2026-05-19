@@ -8,6 +8,8 @@ dist/
 
 # Python
 .venv/
+venv/
+backend/
 __pycache__/
 *.py[cod]
 *.egg-info/

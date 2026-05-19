@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import ContentLibraryView from '../components/admin/ContentLibraryView'
 import RbacSettings from '../components/admin/RbacSettings'
 import UserManagement from '../components/admin/UserManagement'
 import Reports from '../components/admin/Reports'
+import ContentLibrary from './ContentLibrary'
+import ContentDetailView from './ContentDetailView'
 import '../components/auth/auth-portal.css'
 
 function LayoutIcon({ type }) {
@@ -48,9 +49,12 @@ function LayoutIcon({ type }) {
   return icons[type] || null
 }
 
-export default function Dashboard() {
+export default function Dashboard({ shell }) {
   const { activeUser, isAuthenticated, isLoading, logout } = useAuth()
-  const [activeTab, setActiveTab] = useState('dashboard')
+  const navigate = useNavigate()
+  const [activeTab, setActiveTab] = useState(
+    shell === 'content' ? 'content' : shell === 'content-detail' ? 'content' : 'dashboard',
+  )
 
   if (isLoading) {
     return (
@@ -87,7 +91,11 @@ export default function Dashboard() {
               return (
                 <li key={item.id}>
                   <button
-                    onClick={() => setActiveTab(item.id)}
+                    onClick={() => {
+                      setActiveTab(item.id)
+                      if (item.id === 'content') navigate('/content')
+                      else if (item.id !== 'content') navigate('/dashboard')
+                    }}
                     style={{
                       width: '100%',
                       display: 'flex',
@@ -154,7 +162,11 @@ export default function Dashboard() {
           )}
           {activeTab === 'users' && <UserManagement />}
           {activeTab === 'rbac' && <RbacSettings />}
-          {activeTab === 'content' && <ContentLibraryView />}
+          {shell === 'content-detail' ? (
+            <ContentDetailView />
+          ) : (
+            activeTab === 'content' && <ContentLibrary />
+          )}
           {activeTab === 'reports' && <Reports />}
         </div>
       </main>
