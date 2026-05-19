@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import ContentLibraryView from '../components/admin/ContentLibraryView'
 import RbacSettings from '../components/admin/RbacSettings'
 import UserManagement from '../components/admin/UserManagement'
+import Reports from '../components/admin/Reports'
 import '../components/auth/auth-portal.css'
 
 function LayoutIcon({ type }) {
@@ -154,7 +155,7 @@ export default function Dashboard() {
           {activeTab === 'users' && <UserManagement />}
           {activeTab === 'rbac' && <RbacSettings />}
           {activeTab === 'content' && <ContentLibraryView />}
-          {activeTab === 'reports' && <h2 style={{ fontSize: '1.5rem', margin: 0 }}>Reports View</h2>}
+          {activeTab === 'reports' && <Reports />}
         </div>
       </main>
     </div>
