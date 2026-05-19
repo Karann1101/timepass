@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../../api/client'
+import { useAuth } from '../../context/AuthContext'
 
 /* ──────────────────── feature matrix schema ──────────────────── */
 
@@ -61,30 +62,30 @@ const ROLES = [
 
 /* hardcoded defaults matching the spec */
 const DEFAULT_PERMS = {
-  upload_content:              { lms_admin: true,  trainer: false, trainee: false },
-  edit_content_metadata:       { lms_admin: true,  trainer: true,  trainee: false },
-  delete_content:              { lms_admin: true,  trainer: false, trainee: false },
-  toggle_content_lock:         { lms_admin: true,  trainer: true,  trainee: false },
-  set_prestudy_release_window: { lms_admin: true,  trainer: true,  trainee: false },
-  manage_content_versions:     { lms_admin: true,  trainer: false, trainee: false },
-  assign_category_tags:        { lms_admin: true,  trainer: true,  trainee: false },
-  set_copyright_expiry_date:   { lms_admin: true,  trainer: false, trainee: false },
-  view_knowledge_base_library: { lms_admin: true,  trainer: true,  trainee: true  },
-  view_watermarked_content:    { lms_admin: true,  trainer: true,  trainee: true  },
-  create_new_user:             { lms_admin: true,  trainer: false, trainee: false },
-  edit_user_profile:           { lms_admin: true,  trainer: false, trainee: false },
-  deactivate_user_account:     { lms_admin: true,  trainer: false, trainee: false },
-  bulk_upload_users:           { lms_admin: true,  trainer: false, trainee: false },
-  assign_roles:                { lms_admin: false, trainer: false, trainee: false },
-  view_all_users:              { lms_admin: true,  trainer: true,  trainee: false },
-  view_compliance_dashboard:   { lms_admin: true,  trainer: true,  trainee: false },
-  export_reports:              { lms_admin: true,  trainer: true,  trainee: false },
-  view_trainee_progress:       { lms_admin: true,  trainer: true,  trainee: true  },
-  view_site_level_analytics:   { lms_admin: true,  trainer: false, trainee: false },
-  manage_rbac_settings:        { lms_admin: false, trainer: false, trainee: false },
-  configure_site_master_data:  { lms_admin: true,  trainer: false, trainee: false },
-  view_audit_logs:             { lms_admin: true,  trainer: false, trainee: false },
-  manage_system_settings:      { lms_admin: false, trainer: false, trainee: false },
+  upload_content:              { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  edit_content_metadata:       { super_admin: true, lms_admin: true,  trainer: true,  trainee: false },
+  delete_content:              { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  toggle_content_lock:         { super_admin: true, lms_admin: true,  trainer: true,  trainee: false },
+  set_prestudy_release_window: { super_admin: true, lms_admin: true,  trainer: true,  trainee: false },
+  manage_content_versions:     { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  assign_category_tags:        { super_admin: true, lms_admin: true,  trainer: true,  trainee: false },
+  set_copyright_expiry_date:   { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  view_knowledge_base_library: { super_admin: true, lms_admin: true,  trainer: true,  trainee: true  },
+  view_watermarked_content:    { super_admin: true, lms_admin: true,  trainer: true,  trainee: true  },
+  create_new_user:             { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  edit_user_profile:           { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  deactivate_user_account:     { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  bulk_upload_users:           { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  assign_roles:                { super_admin: true, lms_admin: false, trainer: false, trainee: false },
+  view_all_users:              { super_admin: true, lms_admin: true,  trainer: true,  trainee: false },
+  view_compliance_dashboard:   { super_admin: true, lms_admin: true,  trainer: true,  trainee: false },
+  export_reports:              { super_admin: true, lms_admin: true,  trainer: true,  trainee: false },
+  view_trainee_progress:       { super_admin: true, lms_admin: true,  trainer: true,  trainee: true  },
+  view_site_level_analytics:   { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  manage_rbac_settings:        { super_admin: true, lms_admin: false, trainer: false, trainee: false },
+  configure_site_master_data:  { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  view_audit_logs:             { super_admin: true, lms_admin: true,  trainer: false, trainee: false },
+  manage_system_settings:      { super_admin: true, lms_admin: false, trainer: false, trainee: false },
 }
 
 /* ──────────────────── helpers ──────────────────── */
@@ -93,6 +94,7 @@ function buildStateFromApiResponse(perms) {
   const state = {}
   for (const p of perms) {
     state[p.feature_key] = {
+      super_admin: p.super_admin ?? true,
       lms_admin: p.lms_admin,
       trainer: p.trainer,
       trainee: p.trainee,
@@ -104,6 +106,7 @@ function buildStateFromApiResponse(perms) {
 function stateToApiPayload(state) {
   return Object.entries(state).map(([feature_key, roles]) => ({
     feature_key,
+    super_admin: roles.super_admin,
     lms_admin: roles.lms_admin,
     trainer: roles.trainer,
     trainee: roles.trainee,
@@ -206,6 +209,19 @@ function Toast({ message, type, onClose }) {
 /* ──────────────────── component ──────────────────── */
 
 export default function RbacSettings() {
+  const { activeUser } = useAuth()
+
+  /** Column-level granular lockout:
+   *  SUPER_ADMIN → all columns editable (returns false for every role)
+   *  LMS_ADMIN   → super_admin & lms_admin columns locked, trainer & trainee editable */
+  const isColumnLocked = useCallback((targetRoleKey) => {
+    if (activeUser?.role === 'SUPER_ADMIN') return false
+    if (activeUser?.role === 'LMS_ADMIN') {
+      return targetRoleKey === 'super_admin' || targetRoleKey === 'lms_admin'
+    }
+    return true // fallback: lock everything for unknown roles
+  }, [activeUser?.role])
+
   const [permissions, setPermissions] = useState(() => structuredClone(DEFAULT_PERMS))
   const [savedSnapshot, setSavedSnapshot] = useState(() => structuredClone(DEFAULT_PERMS))
   const [loading, setLoading] = useState(true)
@@ -425,15 +441,19 @@ export default function RbacSettings() {
                           }}>
                             {feature.display}
                           </td>
-                          {/* SUPER_ADMIN — always locked ON */}
+                          {/* SUPER_ADMIN */}
                           <td style={{ padding: '14px 12px', textAlign: 'center' }}>
-                            <ToggleSwitch checked disabled onChange={() => {}} />
+                            <ToggleSwitch 
+                              checked={permissions[feature.key]?.super_admin ?? true} 
+                              disabled={isColumnLocked('super_admin')}
+                              onChange={() => toggle(feature.key, 'super_admin')} 
+                            />
                           </td>
                           {/* LMS_ADMIN */}
                           <td style={{ padding: '14px 12px', textAlign: 'center' }}>
                             <ToggleSwitch
                               checked={permissions[feature.key]?.lms_admin ?? false}
-                              disabled={false}
+                              disabled={isColumnLocked('lms_admin')}
                               onChange={() => toggle(feature.key, 'lms_admin')}
                             />
                           </td>
@@ -441,7 +461,7 @@ export default function RbacSettings() {
                           <td style={{ padding: '14px 12px', textAlign: 'center' }}>
                             <ToggleSwitch
                               checked={permissions[feature.key]?.trainer ?? false}
-                              disabled={false}
+                              disabled={isColumnLocked('trainer')}
                               onChange={() => toggle(feature.key, 'trainer')}
                             />
                           </td>
@@ -449,7 +469,7 @@ export default function RbacSettings() {
                           <td style={{ padding: '14px 12px', textAlign: 'center' }}>
                             <ToggleSwitch
                               checked={permissions[feature.key]?.trainee ?? false}
-                              disabled={false}
+                              disabled={isColumnLocked('trainee')}
                               onChange={() => toggle(feature.key, 'trainee')}
                             />
                           </td>
@@ -483,9 +503,8 @@ export default function RbacSettings() {
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                         {ROLES.map(role => {
-                          const isSuper = role.key === 'super_admin'
-                          const roleField = isSuper ? null : role.key
-                          const val = isSuper ? true : (permissions[feature.key]?.[roleField] ?? false)
+                          const roleField = role.key
+                          const val = permissions[feature.key]?.[roleField] ?? (role.key === 'super_admin')
                           return (
                             <div key={role.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                               <span style={{
@@ -497,8 +516,8 @@ export default function RbacSettings() {
                               </span>
                               <ToggleSwitch
                                 checked={val}
-                                disabled={isSuper}
-                                onChange={() => roleField && toggle(feature.key, roleField)}
+                                disabled={isColumnLocked(roleField)}
+                                onChange={() => toggle(feature.key, roleField)}
                               />
                             </div>
                           )

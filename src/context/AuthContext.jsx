@@ -208,9 +208,12 @@ export function useAuth() {
   return ctx
 }
 
+/** Prototype-only: limited to admin-tier roles for testing */
+const PROTOTYPE_ROLES = ['SUPER_ADMIN', 'LMS_ADMIN']
+
 function PrototypeRoleSwitcher() {
   const { activeUser, switchRole } = useAuth()
-  const currentRole = activeUser?.role ?? ROLES[0]
+  const currentRole = activeUser?.role ?? PROTOTYPE_ROLES[0]
 
   return (
     <DevRolePanel>
@@ -221,7 +224,7 @@ function PrototypeRoleSwitcher() {
           value={currentRole}
           onChange={(e) => switchRole(e.target.value)}
         >
-          {ROLES.map((role) => (
+          {PROTOTYPE_ROLES.map((role) => (
             <option key={role} value={role}>
               {ROLE_LABELS[role]}
             </option>

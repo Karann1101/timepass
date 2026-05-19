@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../../api/client'
+import { useAuth } from '../../context/AuthContext'
 import './user-management.css'
 
+// Role hierarchy weight — lower number = higher authority
+const ROLE_WEIGHT = { SUPER_ADMIN: 0, LMS_ADMIN: 1, TRAINER: 2, TRAINEE: 3 }
+
+// High-contrast badges: crimson/ruby for SUPER_ADMIN, royal blue for LMS_ADMIN
 const ROLE_BADGE = {
-  SUPER_ADMIN: 'um-badge--gold', LMS_ADMIN: 'um-badge--blue',
-  TRAINER: 'um-badge--green', TRAINEE: 'um-badge--purple',
+  SUPER_ADMIN: 'um-badge--crimson',
+  LMS_ADMIN: 'um-badge--royal-blue',
+  TRAINER: 'um-badge--green',
+  TRAINEE: 'um-badge--purple',
 }
 const AVATAR_COLORS = ['#3B82F6','#8B5CF6','#EC4899','#F59E0B','#10B981','#06B6D4']
 function avatarColor(name) { let h=0; for(let i=0;i<name.length;i++) h=name.charCodeAt(i)+((h<<5)-h); return AVATAR_COLORS[Math.abs(h)%AVATAR_COLORS.length] }
@@ -23,6 +30,7 @@ const MOCK_USERS = [
 ]
 
 export default function UserManagement() {
+  const { activeUser } = useAuth()
   const [users, setUsers] = useState([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -204,19 +212,31 @@ export default function UserManagement() {
                   <th style={{width:44}}></th><th>Full Name</th><th>EMP-ID</th><th>Role</th><th>Site</th><th>Status</th><th style={{width:80}}>Actions</th>
                 </tr></thead>
                 <tbody>
-                  {users.map(u => (
-                    <tr key={u.id} onClick={()=>selectUser(u)} style={{cursor:'pointer'}}>
-                      <td><div className="um-avatar" style={{background:avatarColor(u.full_name),color:'#fff'}}>{initials(u.full_name)}</div></td>
-                      <td style={{fontWeight:500}}>{u.full_name}</td>
-                      <td><span style={{fontFamily:'monospace',fontSize:'.82rem',color:'#94a3b8'}}>{u.employee_id}</span></td>
-                      <td><span className={`um-badge ${ROLE_BADGE[u.role]||''}`}>{u.role}</span></td>
-                      <td style={{color:'#94a3b8',fontSize:'.85rem'}}>{sites.find(s=>s.id===u.site_id)?.name || u.site_id || '—'}</td>
-                      <td><span className="um-status"><span className={`um-dot ${u.is_active!==false?'um-dot--active':'um-dot--inactive'}`}/>{u.is_active!==false?'Active':'Inactive'}</span></td>
-                      <td>
-                        <button className="um-btn um-btn--ghost um-btn--small" onClick={e=>{e.stopPropagation();selectUser(u)}} title="Edit">✎</button>
-                      </td>
-                    </tr>
-                  ))}
+                  {[...users]
+                    .sort((a, b) => (ROLE_WEIGHT[a.role] ?? 99) - (ROLE_WEIGHT[b.role] ?? 99))
+                    .map(u => {
+                      const isLmsAdmin = activeUser?.role === 'LMS_ADMIN'
+                      const isTargetHigherOrEqual = u.role === 'SUPER_ADMIN' || u.role === 'LMS_ADMIN'
+                      const isRowLocked = isLmsAdmin && isTargetHigherOrEqual
+
+                      return (
+                        <tr key={u.id} onClick={()=>!isRowLocked && selectUser(u)} style={{cursor: isRowLocked ? 'not-allowed' : 'pointer', opacity: isRowLocked ? 0.6 : 1}}>
+                          <td><div className="um-avatar" style={{background:avatarColor(u.full_name),color:'#fff'}}>{initials(u.full_name)}</div></td>
+                          <td style={{fontWeight:500}}>{u.full_name}</td>
+                          <td><span style={{fontFamily:'monospace',fontSize:'.82rem',color:'#94a3b8'}}>{u.employee_id}</span></td>
+                          <td><span className={`um-badge ${ROLE_BADGE[u.role]||''}`}>{u.role}</span></td>
+                          <td style={{color:'#94a3b8',fontSize:'.85rem'}}>{sites.find(s=>s.id===u.site_id)?.name || u.site_id || '—'}</td>
+                          <td><span className="um-status"><span className={`um-dot ${u.is_active!==false?'um-dot--active':'um-dot--inactive'}`}/>{u.is_active!==false?'Active':'Inactive'}</span></td>
+                          <td>
+                            {!isRowLocked ? (
+                              <button className="um-btn um-btn--ghost um-btn--small" onClick={e=>{e.stopPropagation();selectUser(u)}} title="Edit">✎</button>
+                            ) : (
+                              <span style={{ fontSize: '.8rem', color: '#64748b' }}>Locked</span>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
                 </tbody>
               </table>
             )}
@@ -255,7 +275,9 @@ export default function UserManagement() {
                   {isNewUser && <div className="um-field"><label>Password</label><input type="password" value={form.password} onChange={e=>handleFormChange('password',e.target.value)} placeholder="Min. 6 characters"/></div>}
                   <div className="um-field">
                     <label>Role</label>
+                    {/* Options sorted by hierarchy: SUPER_ADMIN → LMS_ADMIN → TRAINER → TRAINEE */}
                     <select value={form.role} onChange={e=>handleFormChange('role',e.target.value)}>
+                      <option value="SUPER_ADMIN">Super Admin</option>
                       <option value="LMS_ADMIN">LMS Admin</option>
                       <option value="TRAINER">Trainer</option>
                       <option value="TRAINEE">Trainee</option>

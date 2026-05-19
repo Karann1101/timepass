@@ -37,8 +37,10 @@
 
 /* badges */
 .um-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:14px; font-size:.7rem; font-weight:700; letter-spacing:.03em; }
-.um-badge--gold { color:#F59E0B; background:rgba(245,158,11,.12); }
-.um-badge--blue { color:#3B82F6; background:rgba(59,130,246,.12); }
+/* Deep crimson/ruby — SUPER_ADMIN */
+.um-badge--crimson { color:#fff; background:linear-gradient(135deg,#9B1C1C,#C81E1E); box-shadow:0 0 8px rgba(185,28,28,0.45); text-shadow:0 1px 2px rgba(0,0,0,0.35); }
+/* Bright royal blue — LMS_ADMIN */
+.um-badge--royal-blue { color:#fff; background:linear-gradient(135deg,#1D4ED8,#2563EB); box-shadow:0 0 8px rgba(37,99,235,0.4); text-shadow:0 1px 2px rgba(0,0,0,0.25); }
 .um-badge--green { color:#10B981; background:rgba(16,185,129,.12); }
 .um-badge--purple { color:#A855F7; background:rgba(168,85,247,.12); }
 
