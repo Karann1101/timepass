@@ -12,6 +12,7 @@ from contextlib import asynccontextmanager
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from server.core.constants import RELEASE_SCHEDULER_INTERVAL_MINUTES
+from server.core.database_health import is_db_ready
 from server.db.session import SessionLocal
 from server.services import content_service as svc
 
@@ -20,13 +21,16 @@ _scheduler: BackgroundScheduler | None = None
 
 
 def _run_release_job() -> None:
+    if not is_db_ready():
+        return
+
     db = SessionLocal()
     try:
         count = svc.process_scheduled_releases(db)
         if count:
             logger.info("Released %s scheduled content item(s)", count)
     except Exception:
-        logger.exception("Timed release scheduler failed")
+        logger.warning("Timed release scheduler skipped (database unavailable)")
         db.rollback()
     finally:
         db.close()

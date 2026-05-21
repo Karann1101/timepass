@@ -5,6 +5,7 @@ import ContentCatalogScreen from './src/screens/ContentCatalogScreen'
 import ContentViewerScreen from './src/screens/ContentViewerScreen'
 import OfflineContentScreen from './src/screens/OfflineContentScreen'
 import { startOfflineSyncListener } from './src/services/offlineQueue'
+import { PwaProvider } from './src/services/PwaContext'
 
 const Stack = createNativeStackNavigator()
 
@@ -15,6 +16,7 @@ export default function App() {
   }, [])
 
   return (
+    <PwaProvider>
     <NavigationContainer>
       <Stack.Navigator
         screenOptions={{
@@ -27,5 +29,6 @@ export default function App() {
         <Stack.Screen name="Offline" component={OfflineContentScreen} options={{ title: 'Offline' }} />
       </Stack.Navigator>
     </NavigationContainer>
+    </PwaProvider>
   )
 }

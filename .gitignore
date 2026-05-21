@@ -10,8 +10,10 @@ phase1-admin-web/dist/
 phase2-mobile-pwa/node_modules/
 
 # Backend API - Python
+venv/
 backend-api/.venv/
 backend-api/venv/
+backend-api/server/data/
 __pycache__/
 *.py[cod]
 *.egg-info/
