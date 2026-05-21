@@ -73,29 +73,39 @@ def get_progress(
     db: DbSession,
     current_user: CurrentUser,
 ):
-    # Fetch all progress records
-    records = db.scalars(select(TraineeContentProgress)).all()
+    stmt = (
+        select(TraineeContentProgress, User, ContentRepository)
+        .join(User, TraineeContentProgress.trainee_id == User.id)
+        .join(ContentRepository, TraineeContentProgress.content_id == ContentRepository.id)
+    )
+    records = db.execute(stmt).all()
     
-    # Break deadlock for prototype: if empty, return baseline
     if not records:
         return [{
             "id": 999,
-            "trainee_id": "EMP-4001",
-            "asset_id": 1,
+            "trainee_id": "EMP-4001 (Demo Trainee)",
+            "asset_id": "M9: Advanced Field Operations",
             "watch_percentage": 0,
             "physical_verified": False
         }]
         
-    return [
-        {
-            "id": r.id,
-            "trainee_id": f"EMP-{r.trainee_id}",
-            "asset_id": r.content_id,
-            "watch_percentage": min(100, int((r.watch_duration_seconds / 100.0) * 100)) if True else 0, # Hack for percentage since we don't know duration here without joining
-            "physical_verified": getattr(r, 'attested', False) or r.is_completed, # Depending on model
-        }
-        for r in records
-    ]
+    result = []
+    for prog, user, content in records:
+        pct = 0
+        if content.duration_seconds and content.duration_seconds > 0:
+            pct = min(100, int((prog.watch_duration_seconds / content.duration_seconds) * 100))
+        elif prog.is_completed:
+            pct = 100
+            
+        result.append({
+            "id": prog.id,
+            "trainee_id": f"EMP-{user.id} ({user.full_name or user.email.split('@')[0]})",
+            "asset_id": content.title,
+            "watch_percentage": pct,
+            "physical_verified": getattr(prog, 'attested', False) or prog.is_completed, 
+        })
+        
+    return result
 
 @router.post(
     "/update",

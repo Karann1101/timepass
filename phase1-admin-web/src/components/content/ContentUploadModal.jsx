@@ -264,6 +264,7 @@ export default function ContentUploadModal({ open, onClose, onUploadSuccess, com
                     <label className="mb-1 block text-xs text-slate-400">Copyright Expiry Date</label>
                     <input
                       type="date"
+                      min={new Date().toISOString().split('T')[0]}
                       className="w-full rounded-lg border border-border bg-surface-dark px-3 py-2 text-sm text-white"
                       value={copyrightValidity}
                       onChange={(e) => setCopyrightValidity(e.target.value)}
@@ -273,6 +274,7 @@ export default function ContentUploadModal({ open, onClose, onUploadSuccess, com
                     <label className="mb-1 block text-xs text-slate-400">Scheduled Release Date</label>
                     <input
                       type="datetime-local"
+                      min={new Date().toISOString().slice(0, 16)}
                       className="w-full rounded-lg border border-border bg-surface-dark px-3 py-2 text-sm text-white"
                       value={releaseDate}
                       onChange={(e) => setReleaseDate(e.target.value)}

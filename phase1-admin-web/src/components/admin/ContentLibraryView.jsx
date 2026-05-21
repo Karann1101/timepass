@@ -79,9 +79,21 @@ export default function ContentLibraryView() {
     fetchContent()
   }, [])
 
-  const toggleLock = (contentId) => {
-    // In a real app you'd hit an API to toggle lock
-    setLocks(prev => ({ ...prev, [contentId]: !prev[contentId] }))
+  const toggleLock = async (contentId) => {
+    try {
+      const token = localStorage.getItem('lms_access_token') || localStorage.getItem('token') || ''
+      const res = await fetch(`http://localhost:8000/api/content/${contentId}/lock`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+      if (!res.ok) throw new Error('Failed to toggle lock')
+      const data = await res.json()
+      setLocks(prev => ({ ...prev, [contentId]: !data.is_locked }))
+    } catch (err) {
+      alert(err.message)
+    }
   }
 
   const deleteContent = async (contentId) => {

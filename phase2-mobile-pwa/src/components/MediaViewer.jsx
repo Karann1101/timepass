@@ -47,7 +47,7 @@ export default function MediaViewer({ item, onBack }) {
         {item.file_type === 'video' || item.file_type?.toLowerCase() === 'video' ? (
           <div className="relative w-full aspect-video flex items-center justify-center z-10 shadow-2xl bg-black">
             <video 
-              src={`http://localhost:8000/${item.file_url}`} 
+              src={item.signed_url || (item.file_url && `http://localhost:8000/${item.file_url}`)} 
               controls 
               className="w-full h-full object-cover"
               onEnded={handleVideoEnded}

@@ -64,6 +64,7 @@ class ContentItemResponse(BaseModel):
         signed_url: str | None = None,
         watermark: bool | None = None,
         watermark_text: str | None = None,
+        is_locked: bool | None = None,
     ) -> ContentItemResponse:
         return cls(
             id=item.id,
@@ -80,7 +81,7 @@ class ContentItemResponse(BaseModel):
             uploaded_by=item.uploaded_by,
             status=status,
             is_watermarked=item.is_watermarked,
-            is_locked=item.is_locked,
+            is_locked=item.is_locked if is_locked is None else is_locked,
             version=item.version,
             copyright_validity=item.copyright_validity,
             release_date=item.release_date,

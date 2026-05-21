@@ -87,6 +87,13 @@ def _item_response(
     watermark_text = None
     raw_url = item.file_url if include_raw_url else None
 
+    # Compute dynamic lock status based on time release
+    computed_locked = item.is_locked
+    if item.release_date:
+        now = datetime.now(item.release_date.tzinfo or timezone.utc)
+        if item.release_date <= now:
+            computed_locked = False
+
     if user.role == UserRole.TRAINEE:
         meta = svc.build_access_url(item, user, watermark=True)
         signed = meta.get("signed_url")
@@ -102,6 +109,7 @@ def _item_response(
         signed_url=signed,
         watermark=watermark,
         watermark_text=watermark_text,
+        is_locked=computed_locked,
     )
 
 
@@ -364,6 +372,22 @@ def list_versions(
         versions=[ContentVersionResponse.model_validate(v) for v in versions]
     )
 
+
+@router.put("/{content_id}/lock", summary="Toggle content lock manually")
+def toggle_content_lock(
+    content_id: int,
+    db: DbSession,
+    current_user: CurrentUser,
+    _auth: User = ContentReleaser,
+) -> dict:
+    item = db.get(ContentItem, content_id)
+    if item is None or item.is_deleted:
+        raise HTTPException(status_code=404, detail="Content not found")
+    
+    item.is_locked = not item.is_locked
+    db.commit()
+    db.refresh(item)
+    return {"is_locked": item.is_locked}
 
 @router.delete("/{content_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Soft delete")
 def delete_content(
