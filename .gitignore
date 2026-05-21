@@ -1,15 +1,17 @@
 # Environment & secrets
 .env
-server/.env
+backend-api/server/.env
 
-# Frontend
-node_modules/
-dist/
+# Phase 1 Admin Web
+phase1-admin-web/node_modules/
+phase1-admin-web/dist/
 
-# Python
-.venv/
-venv/
-backend/
+# Phase 2 Mobile PWA
+phase2-mobile-pwa/node_modules/
+
+# Backend API - Python
+backend-api/.venv/
+backend-api/venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
