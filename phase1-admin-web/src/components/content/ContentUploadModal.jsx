@@ -3,7 +3,7 @@ import { useTopics } from '../../hooks/useContent'
 
 const MAX_MB = { video: 500, pdf: 50, ppt: 50, audio: 50 }
 
-export default function ContentUploadModal({ open, onClose, companyId = 1 }) {
+export default function ContentUploadModal({ open, onClose, onUploadSuccess, companyId = 1 }) {
   const [uploadStep, setUploadStep] = useState('SELECT_FILE')
   const [file, setFile] = useState(null)
   const [progress, setProgress] = useState(0)
@@ -127,6 +127,9 @@ export default function ContentUploadModal({ open, onClose, companyId = 1 }) {
       }
       
       setUploadStep('SUCCESS')
+      if (onUploadSuccess) {
+        onUploadSuccess()
+      }
     } catch (err) {
       setError(err.message)
     } finally {

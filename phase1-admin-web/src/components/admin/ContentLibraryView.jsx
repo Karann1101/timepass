@@ -45,39 +45,60 @@ export default function ContentLibraryView() {
   
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
   const [locks, setLocks] = useState({})
+  
+  const fetchContent = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const token = localStorage.getItem('lms_access_token') || localStorage.getItem('token') || ''
+      const res = await fetch('http://localhost:8000/api/content', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+      if (!res.ok) throw new Error('Failed to load digital repository')
+      
+      const data = await res.json()
+      const fetchedItems = data.items || []
+      setContentList(fetchedItems)
+      
+      const initialLocks = {}
+      fetchedItems.forEach(item => {
+        initialLocks[item.id] = !item.is_locked
+      })
+      setLocks(initialLocks)
+      
+    } catch (err) {
+      setError(err.message || 'Failed to load digital repository')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    async function fetchContent() {
-      try {
-        const token = localStorage.getItem('lms_access_token') || localStorage.getItem('token') || ''
-        const res = await fetch('http://localhost:8000/api/content', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        })
-        if (!res.ok) throw new Error('Failed to load digital repository')
-        
-        const data = await res.json()
-        const fetchedItems = data.items || []
-        setContentList(fetchedItems)
-        
-        const initialLocks = {}
-        fetchedItems.forEach(item => {
-          initialLocks[item.id] = !item.is_locked
-        })
-        setLocks(initialLocks)
-        
-      } catch (err) {
-        setError(err.message || 'Failed to load digital repository')
-      } finally {
-        setLoading(false)
-      }
-    }
     fetchContent()
   }, [])
 
   const toggleLock = (contentId) => {
+    // In a real app you'd hit an API to toggle lock
     setLocks(prev => ({ ...prev, [contentId]: !prev[contentId] }))
+  }
+
+  const deleteContent = async (contentId) => {
+    if (!window.confirm("Are you sure you want to permanently delete this asset?")) return;
+    try {
+      const token = localStorage.getItem('lms_access_token') || localStorage.getItem('token') || ''
+      const res = await fetch(`http://localhost:8000/api/content/${contentId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+      if (!res.ok) throw new Error('Failed to delete asset')
+      await fetchContent()
+    } catch (err) {
+      alert(err.message)
+    }
   }
 
   return (
@@ -87,12 +108,22 @@ export default function ContentLibraryView() {
           <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600, color: '#f5f7f8' }}>Digital Content Repository</h2>
           <p style={{ margin: '4px 0 0', color: '#94a3b8', fontSize: '0.9rem' }}>Manage organizational knowledge assets, versions, and release schedules.</p>
         </div>
-        <button onClick={() => setIsUploadModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#00aeef', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer', transition: 'background 0.2s' }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          Upload New Asset
-        </button>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <button onClick={fetchContent} style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#1e293b', color: '#f5f7f8', border: '1px solid #334155', padding: '10px 16px', borderRadius: 8, fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer', transition: 'background 0.2s' }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            Refresh
+          </button>
+          <button onClick={() => setIsUploadModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#00aeef', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer', transition: 'background 0.2s' }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Upload New Asset
+          </button>
+        </div>
       </header>
 
       <div style={{ flex: 1, background: '#121826', borderRadius: 12, border: '1px solid #1e293b', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -196,6 +227,16 @@ export default function ContentLibraryView() {
                             }}
                           />
                         </button>
+                        <button
+                          onClick={() => deleteContent(item.id)}
+                          style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#ef4444', padding: 4, display: 'flex' }}
+                          title="Delete Asset"
+                        >
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                          </svg>
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -208,6 +249,7 @@ export default function ContentLibraryView() {
       <ContentUploadModal
         open={isUploadModalOpen}
         onClose={() => setIsUploadModalOpen(false)}
+        onUploadSuccess={fetchContent}
       />
     </div>
   )

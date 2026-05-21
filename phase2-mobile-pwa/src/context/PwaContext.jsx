@@ -122,12 +122,18 @@ export function PwaProvider({ children }) {
     }
   };
 
+  const logoutUser = () => {
+    localStorage.removeItem('lms_access_token');
+    setActiveUser(null);
+  };
+
   const value = {
     activeUser,
     module9Content,
     traineeProgress,
     loginUser,
     registerUser,
+    logoutUser,
     fetchModule9Content,
     updateWatchProgress,
     attestPhysicalTraining

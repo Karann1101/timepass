@@ -1,22 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { PwaProvider, usePwa } from './context/PwaContext';
 import MobileAuth from './components/MobileAuth';
-import MobileSignup from './components/MobileSignup';
 import ContentCatalog from './components/ContentCatalog';
 import TrainerDashboard from './components/TrainerDashboard';
 
 function AppContent() {
   const { activeUser } = usePwa();
-  const [showSignup, setShowSignup] = useState(false);
 
-  // If there's no active user, render the Auth or Signup component
+  // If there's no active user, render the Auth component (which handles signup internally now)
   if (!activeUser) {
-    return showSignup ? (
-      <MobileSignup onSwitch={() => setShowSignup(false)} />
-    ) : (
-      <MobileAuth onSwitch={() => setShowSignup(true)} />
-    );
+    return <MobileAuth />;
   }
 
   // Once authenticated, enforce the strict mobile container
