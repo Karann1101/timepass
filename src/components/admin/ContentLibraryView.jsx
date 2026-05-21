@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
+import ContentUploadModal from '../content/ContentUploadModal'
 
 function FileIcon({ type }) {
   if (type === 'VIDEO') {
@@ -42,18 +43,51 @@ export default function ContentLibraryView() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   
-  // Local state to mock toggle action if no endpoint provides the schedule ID directly in this payload
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
   const [locks, setLocks] = useState({})
+
+  const MOCK_ITEMS = [
+    {
+      content_id: 'mock-1',
+      title: 'Safety Protocol Video',
+      content_type: 'VIDEO',
+      version: 1,
+      is_watermarked: true,
+      expires_at: null,
+      is_locked: false
+    },
+    {
+      content_id: 'mock-2',
+      title: 'Compliance Handbook PDF',
+      content_type: 'PDF',
+      version: 2,
+      is_watermarked: false,
+      expires_at: null,
+      is_locked: true
+    },
+    {
+      content_id: 'mock-3',
+      title: 'Hazard Assessment Audio',
+      content_type: 'AUDIO',
+      version: 1,
+      is_watermarked: true,
+      expires_at: null,
+      is_locked: true
+    }
+  ]
 
   useEffect(() => {
     async function fetchContent() {
       try {
         const { data } = await api.get('/content/knowledge-base?site_id=1')
-        setItems(data.items || [])
+        const fetchedItems = data.items || []
+        setItems([...MOCK_ITEMS, ...fetchedItems])
         
-        // Initialize all returned items as unlocked (which is what /knowledge-base returns by definition)
         const initialLocks = {}
-        ;(data.items || []).forEach(item => {
+        MOCK_ITEMS.forEach(item => {
+          initialLocks[item.content_id] = !item.is_locked
+        })
+        fetchedItems.forEach(item => {
           initialLocks[item.content_id] = true
         })
         setLocks(initialLocks)
@@ -78,7 +112,7 @@ export default function ContentLibraryView() {
           <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600, color: '#f5f7f8' }}>Digital Content Repository</h2>
           <p style={{ margin: '4px 0 0', color: '#94a3b8', fontSize: '0.9rem' }}>Manage organizational knowledge assets, versions, and release schedules.</p>
         </div>
-        <button style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#00aeef', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer', transition: 'background 0.2s' }}>
+        <button onClick={() => setIsUploadModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#00aeef', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer', transition: 'background 0.2s' }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
@@ -107,7 +141,7 @@ export default function ContentLibraryView() {
                 <tr style={{ background: '#0b111e', borderBottom: '1px solid #1e293b' }}>
                   <th style={{ padding: '16px 24px', color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Asset Title & Type</th>
                   <th style={{ padding: '16px 24px', color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Code Version</th>
-                  <th style={{ padding: '16px 24px', color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Security Watermark</th>
+                  <th style={{ padding: '16px 24px', color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Security</th>
                   <th style={{ padding: '16px 24px', color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Copyright Validity</th>
                   <th style={{ padding: '16px 24px', color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, textAlign: 'right' }}>Operational Live Control</th>
                 </tr>
@@ -133,12 +167,16 @@ export default function ContentLibraryView() {
                     </td>
                     <td style={{ padding: '16px 24px' }}>
                       {item.is_watermarked ? (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 12, background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', fontSize: '0.75rem', fontWeight: 600 }}>
-                          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981' }} /> Active
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#10b981', fontSize: '0.85rem', fontWeight: 600 }}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12l2 2 4-4"/>
+                          </svg>
+                          Watermarked
                         </span>
                       ) : (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 12, background: 'rgba(148, 163, 184, 0.1)', color: '#94a3b8', fontSize: '0.75rem', fontWeight: 600 }}>
-                          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#94a3b8' }} /> Inactive
+                        <span style={{ color: '#94a3b8', fontSize: '0.85rem', fontWeight: 500 }}>
+                          Standard
                         </span>
                       )}
                     </td>
@@ -151,8 +189,8 @@ export default function ContentLibraryView() {
                     </td>
                     <td style={{ padding: '16px 24px', textAlign: 'right' }}>
                       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 12 }}>
-                        <span style={{ fontSize: '0.8rem', color: locks[item.content_id] ? '#10b981' : '#ef4444', fontWeight: 600 }}>
-                          {locks[item.content_id] ? 'UNLOCKED' : 'LOCKED'}
+                        <span style={{ fontSize: '0.8rem', color: locks[item.content_id] ? '#00aeef' : '#475569', fontWeight: 600 }}>
+                          {locks[item.content_id] ? 'Released' : 'Locked'}
                         </span>
                         <button
                           onClick={() => toggleLock(item.content_id)}
@@ -163,7 +201,7 @@ export default function ContentLibraryView() {
                             width: 44,
                             height: 24,
                             borderRadius: 12,
-                            background: locks[item.content_id] ? '#10b981' : '#334155',
+                            background: locks[item.content_id] ? '#00aeef' : '#475569',
                             border: 'none',
                             cursor: 'pointer',
                             transition: 'background 0.3s'
@@ -192,6 +230,10 @@ export default function ContentLibraryView() {
           </div>
         )}
       </div>
+      <ContentUploadModal
+        open={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+      />
     </div>
   )
 }

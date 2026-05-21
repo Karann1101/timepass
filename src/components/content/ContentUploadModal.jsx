@@ -17,6 +17,10 @@ export default function ContentUploadModal({ open, onClose, companyId = 1 }) {
   const [topicId, setTopicId] = useState('')
   const [error, setError] = useState(null)
 
+  const [isWatermarked, setIsWatermarked] = useState(false)
+  const [versionCode, setVersionCode] = useState(1)
+  const [copyrightExpiration, setCopyrightExpiration] = useState('')
+
   const { data: topics = [] } = useTopics(companyId)
   const upload = useUploadContent()
 
@@ -66,6 +70,11 @@ export default function ContentUploadModal({ open, onClose, companyId = 1 }) {
     fd.append('content_tag', contentTag)
     fd.append('topic_id', topicId)
     fd.append('company_id', String(companyId))
+    fd.append('is_watermarked', String(isWatermarked))
+    fd.append('version', String(versionCode))
+    if (copyrightExpiration) {
+      fd.append('expires_at', new Date(copyrightExpiration).toISOString())
+    }
     try {
       await upload.mutateAsync({ formData: fd, onProgress: setProgress })
       onClose(true)
@@ -128,6 +137,52 @@ export default function ContentUploadModal({ open, onClose, companyId = 1 }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
+            <div className="space-y-4 rounded-lg border border-border bg-surface p-4">
+              <h5 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Security & Version Control
+              </h5>
+              <div className="flex items-center justify-between">
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium text-white">Enable Dynamic Watermarking (Anti-Piracy)</span>
+                  <span className="text-xs text-slate-400">Apply trainee ID overlay during document or media playback</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsWatermarked(!isWatermarked)}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                    isWatermarked ? 'bg-accent' : 'bg-slate-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      isWatermarked ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-4 pt-2">
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Version Code</label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="w-full rounded-lg border border-border bg-surface-dark px-3 py-2 text-sm text-white"
+                    value={versionCode}
+                    onChange={(e) => setVersionCode(parseInt(e.target.value) || 1)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Copyright Expiration (Optional)</label>
+                  <input
+                    type="datetime-local"
+                    className="w-full rounded-lg border border-border bg-surface-dark px-3 py-2 text-sm text-white"
+                    value={copyrightExpiration}
+                    onChange={(e) => setCopyrightExpiration(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <select
                 className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-white"

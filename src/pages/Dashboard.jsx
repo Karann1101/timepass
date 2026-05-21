@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import RbacSettings from '../components/admin/RbacSettings'
 import UserManagement from '../components/admin/UserManagement'
 import Reports from '../components/admin/Reports'
-import ContentLibrary from './ContentLibrary'
+import ContentLibraryView from '../components/admin/ContentLibraryView'
 import ContentDetailView from './ContentDetailView'
 import '../components/auth/auth-portal.css'
 
@@ -165,7 +165,7 @@ export default function Dashboard({ shell }) {
           {shell === 'content-detail' ? (
             <ContentDetailView />
           ) : (
-            activeTab === 'content' && <ContentLibrary />
+            activeTab === 'content' && <ContentLibraryView />
           )}
           {activeTab === 'reports' && <Reports />}
         </div>
