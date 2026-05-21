@@ -43,6 +43,8 @@ class ContentItemResponse(BaseModel):
     is_watermarked: bool
     is_locked: bool
     version: str
+    copyright_validity: datetime | None = None
+    release_date: datetime | None = None
     is_deleted: bool
     created_at: datetime
     updated_at: datetime
@@ -80,6 +82,8 @@ class ContentItemResponse(BaseModel):
             is_watermarked=item.is_watermarked,
             is_locked=item.is_locked,
             version=item.version,
+            copyright_validity=item.copyright_validity,
+            release_date=item.release_date,
             is_deleted=item.is_deleted,
             created_at=item.created_at,
             updated_at=item.updated_at,

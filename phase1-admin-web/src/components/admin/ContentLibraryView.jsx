@@ -39,61 +39,36 @@ function FileIcon({ type }) {
 }
 
 export default function ContentLibraryView() {
-  const [items, setItems] = useState([])
+  const [contentList, setContentList] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
   const [locks, setLocks] = useState({})
 
-  const MOCK_ITEMS = [
-    {
-      content_id: 'mock-1',
-      title: 'Safety Protocol Video',
-      content_type: 'VIDEO',
-      version: 1,
-      is_watermarked: true,
-      expires_at: null,
-      is_locked: false
-    },
-    {
-      content_id: 'mock-2',
-      title: 'Compliance Handbook PDF',
-      content_type: 'PDF',
-      version: 2,
-      is_watermarked: false,
-      expires_at: null,
-      is_locked: true
-    },
-    {
-      content_id: 'mock-3',
-      title: 'Hazard Assessment Audio',
-      content_type: 'AUDIO',
-      version: 1,
-      is_watermarked: true,
-      expires_at: null,
-      is_locked: true
-    }
-  ]
-
   useEffect(() => {
     async function fetchContent() {
       try {
-        const { data } = await api.get('/content/knowledge-base?site_id=1')
+        const token = localStorage.getItem('lms_access_token') || localStorage.getItem('token') || ''
+        const res = await fetch('http://localhost:8000/api/content', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        })
+        if (!res.ok) throw new Error('Failed to load digital repository')
+        
+        const data = await res.json()
         const fetchedItems = data.items || []
-        setItems([...MOCK_ITEMS, ...fetchedItems])
+        setContentList(fetchedItems)
         
         const initialLocks = {}
-        MOCK_ITEMS.forEach(item => {
-          initialLocks[item.content_id] = !item.is_locked
-        })
         fetchedItems.forEach(item => {
-          initialLocks[item.content_id] = true
+          initialLocks[item.id] = !item.is_locked
         })
         setLocks(initialLocks)
         
       } catch (err) {
-        setError('Failed to load digital repository')
+        setError(err.message || 'Failed to load digital repository')
       } finally {
         setLoading(false)
       }
@@ -125,7 +100,7 @@ export default function ContentLibraryView() {
           <div style={{ padding: 32, textAlign: 'center', color: '#94a3b8' }}>Loading repository...</div>
         ) : error ? (
           <div style={{ padding: 32, textAlign: 'center', color: '#ef4444' }}>{error}</div>
-        ) : items.length === 0 ? (
+        ) : contentList.length === 0 ? (
           <div style={{ padding: 48, textAlign: 'center', color: '#94a3b8' }}>
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: 16, opacity: 0.5, margin: '0 auto', display: 'block' }}>
               <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
@@ -147,22 +122,22 @@ export default function ContentLibraryView() {
                 </tr>
               </thead>
               <tbody>
-                {items.map(item => (
-                  <tr key={item.content_id} style={{ borderBottom: '1px solid #1e293b' }}>
+                {contentList.map(item => (
+                  <tr key={item.id} style={{ borderBottom: '1px solid #1e293b' }}>
                     <td style={{ padding: '16px 24px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 8, background: '#1e293b' }}>
-                          <FileIcon type={item.content_type} />
+                          <FileIcon type={item.file_type?.toUpperCase()} />
                         </div>
                         <div>
                           <p style={{ margin: 0, fontWeight: 500, color: '#f5f7f8' }}>{item.title}</p>
-                          <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: '#94a3b8' }}>{item.content_type}</p>
+                          <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: '#94a3b8' }}>{item.file_type?.toUpperCase()}</p>
                         </div>
                       </div>
                     </td>
                     <td style={{ padding: '16px 24px', color: '#f5f7f8' }}>
                       <span style={{ padding: '4px 8px', borderRadius: 6, background: '#1e293b', fontSize: '0.8rem', fontFamily: 'monospace' }}>
-                        v{item.version}.0
+                        v{item.version}
                       </span>
                     </td>
                     <td style={{ padding: '16px 24px' }}>
@@ -181,19 +156,19 @@ export default function ContentLibraryView() {
                       )}
                     </td>
                     <td style={{ padding: '16px 24px' }}>
-                      {item.expires_at ? (
-                        <span style={{ color: '#f5f7f8', fontSize: '0.9rem' }}>{new Date(item.expires_at).toLocaleDateString()}</span>
+                      {item.copyright_validity ? (
+                        <span style={{ color: '#f5f7f8', fontSize: '0.9rem' }}>{new Date(item.copyright_validity).toLocaleDateString()}</span>
                       ) : (
                         <span style={{ padding: '4px 8px', borderRadius: 4, background: '#1e293b', color: '#94a3b8', fontSize: '0.8rem' }}>Never Expires</span>
                       )}
                     </td>
                     <td style={{ padding: '16px 24px', textAlign: 'right' }}>
                       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 12 }}>
-                        <span style={{ fontSize: '0.8rem', color: locks[item.content_id] ? '#00aeef' : '#475569', fontWeight: 600 }}>
-                          {locks[item.content_id] ? 'Released' : 'Locked'}
+                        <span style={{ fontSize: '0.8rem', color: locks[item.id] ? '#00aeef' : '#475569', fontWeight: 600 }}>
+                          {locks[item.id] ? 'Released' : 'Locked'}
                         </span>
                         <button
-                          onClick={() => toggleLock(item.content_id)}
+                          onClick={() => toggleLock(item.id)}
                           style={{
                             position: 'relative',
                             display: 'inline-flex',
@@ -201,7 +176,7 @@ export default function ContentLibraryView() {
                             width: 44,
                             height: 24,
                             borderRadius: 12,
-                            background: locks[item.content_id] ? '#00aeef' : '#475569',
+                            background: locks[item.id] ? '#00aeef' : '#475569',
                             border: 'none',
                             cursor: 'pointer',
                             transition: 'background 0.3s'
@@ -211,7 +186,7 @@ export default function ContentLibraryView() {
                           <span
                             style={{
                               position: 'absolute',
-                              left: locks[item.content_id] ? 22 : 2,
+                              left: locks[item.id] ? 22 : 2,
                               width: 20,
                               height: 20,
                               borderRadius: '50%',

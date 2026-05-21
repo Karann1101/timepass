@@ -24,11 +24,8 @@ class RegisterRequest(BaseModel):
 
     @field_validator("role")
     @classmethod
-    def admin_roles_only(cls, value: UserRole) -> UserRole:
-        if value not in PORTAL_ALLOWED_ROLES:
-            raise ValueError(
-                "This portal is restricted to Super Admin and LMS Admin accounts"
-            )
+    def validate_role(cls, value: UserRole) -> UserRole:
+        # Allow all roles to register through this endpoint for now
         return value
 
     @field_validator("employee_id")

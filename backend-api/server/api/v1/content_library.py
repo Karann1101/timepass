@@ -6,7 +6,7 @@ Routes mounted at /api/content (see main.py).
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy import select
@@ -125,6 +125,8 @@ async def upload_content(
     company_id: int | None = Form(None),
     is_watermarked: bool = Form(False),
     version: str = Form("1"),
+    copyright_validity: datetime | None = Form(None),
+    release_date: datetime | None = Form(None),
 ) -> ContentItemResponse:
     """Persist multipart upload and create content_items row (draft until released)."""
     resolved_company = svc.resolve_company_id(current_user, company_id)
@@ -150,6 +152,8 @@ async def upload_content(
         is_watermarked=is_watermarked,
         is_locked=True,
         version=version,
+        copyright_validity=copyright_validity,
+        release_date=release_date,
     )
     db.add(item)
     db.commit()

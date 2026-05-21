@@ -12,6 +12,8 @@ export default function ContentUploadModal({ open, onClose, companyId = 1 }) {
   const [description, setDescription] = useState('')
   const [isWatermarked, setIsWatermarked] = useState(false)
   const [versionCode, setVersionCode] = useState(1)
+  const [copyrightValidity, setCopyrightValidity] = useState('')
+  const [releaseDate, setReleaseDate] = useState('')
   
   const [fileType, setFileType] = useState('pdf')
   const [language, setLanguage] = useState('en')
@@ -32,6 +34,8 @@ export default function ContentUploadModal({ open, onClose, companyId = 1 }) {
       setDescription('')
       setIsWatermarked(false)
       setVersionCode(1)
+      setCopyrightValidity('')
+      setReleaseDate('')
       setTopicId('')
       setError(null)
       setIsSubmitting(false)
@@ -104,9 +108,11 @@ export default function ContentUploadModal({ open, onClose, companyId = 1 }) {
     fd.append('company_id', String(companyId))
     fd.append('is_watermarked', String(isWatermarked))
     fd.append('version', String(versionCode))
+    if (copyrightValidity) fd.append('copyright_validity', new Date(copyrightValidity).toISOString())
+    if (releaseDate) fd.append('release_date', new Date(releaseDate).toISOString())
 
     try {
-      const token = localStorage.getItem('token') || ''
+      const token = localStorage.getItem('lms_access_token') || localStorage.getItem('token') || ''
       const res = await fetch('http://localhost:8000/api/content/upload', {
         method: 'POST',
         headers: {
@@ -249,6 +255,26 @@ export default function ContentUploadModal({ open, onClose, companyId = 1 }) {
                     onChange={(e) => setVersionCode(parseInt(e.target.value) || 1)}
                     required
                   />
+                </div>
+                <div className="grid grid-cols-2 gap-4 mt-4">
+                  <div>
+                    <label className="mb-1 block text-xs text-slate-400">Copyright Expiry Date</label>
+                    <input
+                      type="date"
+                      className="w-full rounded-lg border border-border bg-surface-dark px-3 py-2 text-sm text-white"
+                      value={copyrightValidity}
+                      onChange={(e) => setCopyrightValidity(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs text-slate-400">Scheduled Release Date</label>
+                    <input
+                      type="datetime-local"
+                      className="w-full rounded-lg border border-border bg-surface-dark px-3 py-2 text-sm text-white"
+                      value={releaseDate}
+                      onChange={(e) => setReleaseDate(e.target.value)}
+                    />
+                  </div>
                 </div>
               </div>
 

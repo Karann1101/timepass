@@ -106,9 +106,11 @@ class ContentItem(Base):
         ForeignKey("users.id", ondelete="RESTRICT"),
         nullable=False,
     )
-    is_watermarked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    is_locked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    version: Mapped[str] = mapped_column(String(50), nullable=False, default="1")
+    is_watermarked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    is_locked: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    version: Mapped[str] = mapped_column(String(50), default="1", nullable=False)
+    copyright_validity: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    release_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
