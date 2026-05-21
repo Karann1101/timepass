@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
-from sqlalchemy import select
+from sqlalchemy import select, func
 
 from server.core.constants import (
     CONTENT_ACCESS_LOG_ROLES,
@@ -179,6 +179,11 @@ def list_content(
     """
     stmt = select(ContentItem).where(ContentItem.is_deleted.is_(False))
 
+    if current_user.role == UserRole.TRAINEE:
+        stmt = stmt.where(
+            (ContentItem.release_date.is_(None)) | (ContentItem.release_date <= func.now())
+        )
+
     if company_id is not None:
         stmt = stmt.where(ContentItem.company_id == company_id)
     if topic_id is not None:
@@ -195,11 +200,6 @@ def list_content(
     rows = list(db.scalars(stmt.order_by(ContentItem.created_at.desc())).all())
 
     if current_user.role == UserRole.TRAINEE:
-        rows = [
-            r
-            for r in rows
-            if svc.is_released(db, r.id) and not svc.is_expired(db, r)
-        ]
         if current_user.company_id:
             rows = [r for r in rows if r.company_id == current_user.company_id]
 

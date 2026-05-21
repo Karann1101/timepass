@@ -122,6 +122,34 @@ export function PwaProvider({ children }) {
     }
   };
 
+  const fetchTraineeProgress = async () => {
+    try {
+      const token = getToken();
+      const res = await fetch(`${API_BASE}/progress`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      if (!res.ok) throw new Error('Failed to fetch progress');
+      const data = await res.json();
+      setTraineeProgress(data);
+    } catch (error) {
+      console.error('Error fetching trainee progress:', error);
+    }
+  };
+
+  // Automatically fetch data if user is logged in
+  React.useEffect(() => {
+    if (activeUser) {
+      if (activeUser.role === 'TRAINER' || activeUser.role === 'LMS_ADMIN' || activeUser.role === 'SUPER_ADMIN') {
+        fetchTraineeProgress();
+      } else {
+        fetchModule9Content();
+      }
+    }
+  }, [activeUser]);
+
   const logoutUser = () => {
     localStorage.removeItem('lms_access_token');
     setActiveUser(null);
@@ -135,6 +163,7 @@ export function PwaProvider({ children }) {
     registerUser,
     logoutUser,
     fetchModule9Content,
+    fetchTraineeProgress,
     updateWatchProgress,
     attestPhysicalTraining
   };
