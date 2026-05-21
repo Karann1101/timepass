@@ -16,6 +16,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
+from fastapi.staticfiles import StaticFiles
 
 from server.api.pwa import router as pwa_progress_router
 from server.api.v1 import auth_router, content_library_router, lms_router, rbac_router, users_router
@@ -44,7 +45,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="LMS Content API", version="1.0.0", lifespan=lifespan)
 
-
 @app.exception_handler(OperationalError)
 async def database_operational_error_handler(
     _request: Request,
@@ -54,6 +54,9 @@ async def database_operational_error_handler(
         status_code=503,
         content={"detail": DB_UNAVAILABLE_DETAIL},
     )
+
+# Mount static uploads directory for direct streaming (e.g., video files)
+app.mount("/uploads", StaticFiles(directory=str(_server_dir.parent / "uploads")), name="uploads")
 
 app.add_middleware(
     CORSMiddleware,

@@ -106,6 +106,9 @@ class ContentItem(Base):
         ForeignKey("users.id", ondelete="RESTRICT"),
         nullable=False,
     )
+    is_watermarked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_locked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    version: Mapped[str] = mapped_column(String(50), nullable=False, default="1")
     is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

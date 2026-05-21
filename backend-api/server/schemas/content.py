@@ -40,6 +40,9 @@ class ContentItemResponse(BaseModel):
     company_id: int
     uploaded_by: int
     status: str
+    is_watermarked: bool
+    is_locked: bool
+    version: str
     is_deleted: bool
     created_at: datetime
     updated_at: datetime
@@ -74,6 +77,9 @@ class ContentItemResponse(BaseModel):
             company_id=item.company_id,
             uploaded_by=item.uploaded_by,
             status=status,
+            is_watermarked=item.is_watermarked,
+            is_locked=item.is_locked,
+            version=item.version,
             is_deleted=item.is_deleted,
             created_at=item.created_at,
             updated_at=item.updated_at,

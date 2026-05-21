@@ -123,6 +123,8 @@ async def upload_content(
     content_tag: ContentTag = Form(...),
     topic_id: int = Form(...),
     company_id: int | None = Form(None),
+    is_watermarked: bool = Form(False),
+    version: str = Form("1"),
 ) -> ContentItemResponse:
     """Persist multipart upload and create content_items row (draft until released)."""
     resolved_company = svc.resolve_company_id(current_user, company_id)
@@ -145,6 +147,9 @@ async def upload_content(
         topic_id=topic_id,
         company_id=resolved_company,
         uploaded_by=current_user.id,
+        is_watermarked=is_watermarked,
+        is_locked=True,
+        version=version,
     )
     db.add(item)
     db.commit()
