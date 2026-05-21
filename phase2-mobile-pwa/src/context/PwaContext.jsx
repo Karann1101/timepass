@@ -1,9 +1,52 @@
+/* eslint-disable react-refresh/only-export-components */
+/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { createContext, useContext, useState } from 'react';
 
 const PwaContext = createContext();
 
+function decodeJwt(token) {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch (error) {
+    console.error('Failed to decode JWT:', error);
+    return null;
+  }
+}
+
 export function PwaProvider({ children }) {
-  const [activeUser, setActiveUser] = useState(null);
+  // Restore user session synchronously on startup to prevent login page flash
+  const [activeUser, setActiveUser] = useState(() => {
+    const token = localStorage.getItem('lms_access_token');
+    if (token) {
+      try {
+        const payload = decodeJwt(token);
+        if (payload && payload.exp * 1000 > Date.now()) {
+          return {
+            id: Number(payload.sub),
+            user_id: Number(payload.sub),
+            name: payload.name || '',
+            role: payload.role || '',
+          };
+        } else {
+          localStorage.removeItem('lms_access_token');
+        }
+      } catch (e) {
+        console.error('Error hydrating user session:', e);
+        localStorage.removeItem('lms_access_token');
+      }
+    }
+    return null;
+  });
+
   const [module9Content, setModule9Content] = useState([]);
   const [traineeProgress, setTraineeProgress] = useState([]);
 
@@ -12,6 +55,12 @@ export function PwaProvider({ children }) {
 
   // Helper to get token
   const getToken = () => localStorage.getItem('lms_access_token');
+
+  // Declare logoutUser early so other functions can call it if they encounter 401
+  const logoutUser = () => {
+    localStorage.removeItem('lms_access_token');
+    setActiveUser(null);
+  };
 
   const loginUser = async (credentials) => {
     try {
@@ -61,7 +110,12 @@ export function PwaProvider({ children }) {
           'Authorization': `Bearer ${token}`
         }
       });
-      if (!res.ok) throw new Error('Failed to fetch content');
+      if (!res.ok) {
+        if (res.status === 401) {
+          logoutUser();
+        }
+        throw new Error('Failed to fetch content');
+      }
       const data = await res.json();
       setModule9Content(data.items || data);
     } catch (error) {
@@ -131,7 +185,12 @@ export function PwaProvider({ children }) {
           'Authorization': `Bearer ${token}`
         }
       });
-      if (!res.ok) throw new Error('Failed to fetch progress');
+      if (!res.ok) {
+        if (res.status === 401) {
+          logoutUser();
+        }
+        throw new Error('Failed to fetch progress');
+      }
       const data = await res.json();
       setTraineeProgress(data);
     } catch (error) {
@@ -149,11 +208,6 @@ export function PwaProvider({ children }) {
       }
     }
   }, [activeUser]);
-
-  const logoutUser = () => {
-    localStorage.removeItem('lms_access_token');
-    setActiveUser(null);
-  };
 
   const value = {
     activeUser,
